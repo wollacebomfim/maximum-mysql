@@ -1,0 +1,25 @@
+services:
+  msql:
+    image: mysql:5.7
+    container_name: maximum-msql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: l2jdb
+      MYSQL_USER: l2juser
+      MYSQL_PASSWORD: l2jpass
+    command: --bind-address=0.0.0.0
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+      - ./backups/mysql:/backup
+      - ./mysql-entrypoint.sh:/mysql-entrypoint.sh:ro
+    entrypoint: ["/bin/bash", "/mysql-entrypoint.sh"]
+    ports:
+      - "3306:3306"
+    restart: unless-stopped
+    stop_grace_period: 2m
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin -ul2juser -pl2jpass ping --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
